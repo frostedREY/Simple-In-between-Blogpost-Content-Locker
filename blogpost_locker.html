@@ -1,0 +1,192 @@
+<style>
+.password-container {
+    max-width: 900px;
+    margin: 0 auto !important;
+    padding: 20px;
+    border: 2px solid var(--border-color, #ccc);
+    border-radius: 10px;
+    background: transparent;
+    text-align: left; 
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    transition: background 0.3s, color 0.3s;
+}
+
+
+.password-container h2 {
+    margin-top: 0 !important;
+    font-size: 1.5rem;
+}
+
+.password-input, .password-button {
+    width: 100%; 
+    box-sizing: border-box; 
+}
+
+.password-input {
+    padding: 10px;
+    margin: 10px 0;
+    border: 1px solid var(--input-border, #ccc);
+    border-radius: 5px;
+    font-size: 16px;
+    background: transparent;
+    color: var(--text-color, #000);
+    transition: 0.3s;
+    display: block;
+    margin-left: 0;
+}
+
+.password-button, .logout-button {
+    padding: 10px;
+    background-color: #007bff;
+    color: white;
+    font-size: 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.3s;
+    display: block;
+    margin-left: 0;
+}
+
+.password-button:hover, .logout-button:hover {
+    background-color: #0056b3;
+}
+
+#protected-content {
+    display: none;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 10px;
+    margin-top: 20px;
+    text-align: left;
+}
+
+.error-message, .timer-message {
+    font-size: 14px;
+    display: none;
+    margin-top: 10px;
+}
+
+.error-message { color: red; }
+.timer-message { color: orange; }
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --border-color: #888;
+        --input-border: #555;
+        --text-color: #fff;
+    }
+}
+</style>
+
+<script>
+  let attemptCount = 0;
+  let maxAttempts = 3;
+  let lockoutTime = 10 * 1000;
+
+  function setCookie(name, value, seconds) {
+    let expires = "";
+    if (seconds) {
+      let date = new Date();
+      date.setTime(date.getTime() + (seconds * 1000)); 
+      expires = "; expires=" + date.toUTCString();
+    }
+    document.cookie = name + "=" + value + expires + "; path=/";
+  }
+
+  function getCookie(name) {
+    let nameEQ = name + "=";
+    let ca = document.cookie.split(';');
+    for (let i = 0; i < ca.length; i++) {
+      let c = ca[i].trim();
+      if (c.indexOf(nameEQ) == 0) return c.substring(nameEQ.length, c.length);
+    }
+    return null;
+  }
+
+  function startTimer() {
+    let countdown = 10;
+    let timerDisplay = document.getElementById("timer-message");
+    timerDisplay.style.display = "block";
+
+    let interval = setInterval(() => {
+      timerDisplay.innerHTML = `🚫 Locked out! Try again in ${countdown} seconds.
+      <br> <a href="https://your-info-page.com" target="_blank">Visit Information Page</a>`;
+      countdown--;
+
+      if (countdown < 0) {
+        clearInterval(interval);
+        timerDisplay.style.display = "none";
+        document.getElementById("password-form").style.display = "block";
+        attemptCount = 0;
+      }
+    }, 1000);
+  }
+
+  function checkPassword() {
+    let password = document.getElementById("password").value;
+    let errorMsg = document.getElementById("error-message");
+
+    if (getCookie("locked")) {
+      alert("🚫 Too many failed attempts! Please wait.");
+      return;
+    }
+/* Modify the password here */
+    if (password === "A123@#") {
+      setCookie("passwordProtected", "true", 3600);
+      document.getElementById("protected-content").style.display = "block";
+      document.getElementById("password-form").style.display = "none";
+    } else {
+      attemptCount++;
+      errorMsg.innerHTML = `❌ Incorrect password. Attempts left: ${maxAttempts - attemptCount}`;
+      errorMsg.style.display = "block";
+
+      if (attemptCount >= maxAttempts) {
+        alert("🚫 Too many failed attempts! Locked for 10 seconds.");
+        setCookie("locked", "true", 10);
+        document.getElementById("password-form").style.display = "none";
+        startTimer();
+      }
+    }
+  }
+
+  function checkCookie() {
+    if (getCookie("passwordProtected")) {
+      document.getElementById("protected-content").style.display = "block";
+      document.getElementById("password-form").style.display = "none";
+    } else if (getCookie("locked")) {
+      alert("🚫 Too many failed attempts! Wait for 10 seconds.");
+      document.getElementById("password-form").style.display = "none";
+      startTimer();
+    } else {
+      document.getElementById("password-form").style.display = "block";
+    }
+  }
+
+  function logout() {
+    document.cookie = "passwordProtected=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+    alert("\u2714 Logged out successfully!");
+    location.reload();
+  }
+
+  window.onload = function() {
+    checkCookie();
+  }
+</script>
+
+
+<div class="password-container" id="password-form">
+  <h2>🔒 This content is accessible only to authorized users!</h2>
+  <input class="password-input" id="password" type="password" />
+  <p class="error-message" id="error-message"></p>
+  <p class="timer-message" id="timer-message"></p>
+  <button class="password-button" onclick="checkPassword()">Submit</button>
+</div>
+
+<div id="protected-content">
+  <!--Your protected content goes here-->
+
+This is my sample Locked blogpost here.
+
+  <button class="logout-button" onclick="logout()">Log Out</button>
+</div>
