@@ -19,6 +19,14 @@ limit login attempts, and enforce a timed lockout using cookies.
 4. Place your protected content inside the `#protected-content` div.
 
 ## Notes
-- This is a **front-end only** solution — not secure for sensitive data, DO NOT USE THIS AS A PASSWORD LOCKER.
+- This is a front-end only solution — not secure for sensitive data. DO NOT use this as a real password locker.
 - Best used for casual gating (e.g., bonus tips, hidden paragraphs).
-- See the string "if (password === "A123@#")" default password is A123@#
+- Default password is set in the script: if (password === "A123@#").
+- After 3 failed login attempts (default), the protected content/paragraph will remain hidden and the form will lock.
+- After 10 seconds, the login interface will reappear automatically.
+- Refreshing or revisiting the page does not reset the 10‑second lockout timer, since it is tracked via cookies.
+
+##Screenshot
+### Preview — Incorrect Login Attempt
+![Export preview — Incorrect Login](images/preview.png)
+*Shows Incorrect Login Attempt, modify number of attempts inside the code.*
